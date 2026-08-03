@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+.coverage
+htmlcov/
+
+# Per-project user data that shouldn't be committed to engine repo history
+# (kept generic; individual game projects manage their own VCS policy)
+projects/*/settings/*.local.json

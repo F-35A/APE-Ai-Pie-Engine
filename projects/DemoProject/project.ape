@@ -1,0 +1,17 @@
+{
+    "engine_version": "0.1.0",
+    "project_name": "DemoProject",
+    "language": "ko-KR",
+    "template": "Empty2D",
+    "systems": {
+        "physics": true,
+        "tilemap": false,
+        "audio": true,
+        "ui": true,
+        "animation": true
+    },
+    "settings": {
+        "resolution": [1280, 720],
+        "pixel_perfect": false
+    }
+}

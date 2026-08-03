@@ -1,0 +1,57 @@
+name: Build Windows executable
+
+# Produces ape.exe on an actual Windows runner. PyInstaller cannot
+# cross-compile -- a Windows .exe can only be built by PyInstaller running
+# on Windows -- so this workflow, not the Linux dev environment, is the
+# real build path for a distributable .exe. See packaging/README.md.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch: {}
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+          pip install pyinstaller
+
+      - name: Run test suite
+        run: pytest -q
+        env:
+          SDL_VIDEODRIVER: dummy
+          SDL_AUDIODRIVER: dummy
+          QT_QPA_PLATFORM: offscreen
+
+      - name: Build ape.exe
+        run: pyinstaller ape.spec --noconfirm
+
+      - name: Smoke-test the built exe
+        run: |
+          Start-Process -FilePath "dist\ape.exe" -ArgumentList "--verbose","$env:TEMP\SmokeTestGame" -PassThru | Out-Null
+          Start-Sleep -Seconds 8
+          $proc = Get-Process ape -ErrorAction SilentlyContinue
+          if (-not $proc) { throw "ape.exe exited unexpectedly during smoke test" }
+          Stop-Process -Name ape -Force
+          if (-not (Test-Path "$env:TEMP\SmokeTestGame\project.ape")) {
+            throw "ape.exe did not create a project.ape on first run"
+          }
+        env:
+          QT_QPA_PLATFORM: offscreen
+
+      - name: Upload ape.exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: ape-windows-exe
+          path: dist/ape.exe
+          if-no-files-found: error
