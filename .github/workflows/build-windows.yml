@@ -10,6 +10,9 @@ on:
     tags: ["v*"]
   workflow_dispatch: {}
 
+permissions:
+  contents: write  # needed to create a Release and attach ape.exe to it
+
 jobs:
   build-windows:
     runs-on: windows-latest
@@ -55,3 +58,12 @@ jobs:
           name: ape-windows-exe
           path: dist/ape.exe
           if-no-files-found: error
+
+      - name: Create GitHub Release
+        # Only for actual version tags (v0.1.0 etc.), not manual test runs
+        # via workflow_dispatch -- those still get the plain artifact above.
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/ape.exe
+          generate_release_notes: true
