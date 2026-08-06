@@ -293,6 +293,20 @@ class CommandRegistry:
              param("active", "boolean", "True to enable, False to disable.")],
             lambda object, active: self.executor.set_active(object, bool(active), Actor.AI),
         ))
+        self.register(Tool(
+            "CreatePrefab",
+            "Save a GameObject (with its children and components) as a reusable prefab.",
+            [param("object", "string", "Object name or id to save."),
+             param("name", "string", "Prefab file name, without extension.", False)],
+            self._create_prefab,
+        ))
+        self.register(Tool(
+            "InstantiatePrefab",
+            "Create a new GameObject in the scene from a saved prefab.",
+            [param("name", "string", "Prefab name, without extension."),
+             param("parent", "string", "Parent object name or id.", False)],
+            self._instantiate_prefab,
+        ))
 
         # --- Component mutation --------------------------------------------------
         self.register(Tool(
@@ -462,6 +476,19 @@ class CommandRegistry:
         from engine.ai_integration.build_tool_handler import handle_build_game
 
         return handle_build_game(self.application)
+
+    def _prefabs_directory(self) -> Path:
+        root = self.context.project_root if self.context else Path(".")
+        return Path(root) / "prefabs"
+
+    def _create_prefab(self, object: str, name: Optional[str] = None) -> CommandResult:
+        return self.executor.create_prefab(
+            object, self._prefabs_directory(), name, Actor.AI
+        )
+
+    def _instantiate_prefab(self, name: str, parent: Optional[str] = None) -> CommandResult:
+        prefab_path = self._prefabs_directory() / f"{name}.prefab"
+        return self.executor.instantiate_prefab(prefab_path, parent, Actor.AI)
 
     def __repr__(self) -> str:
         return f"<CommandRegistry {len(self._tools)} tools>"

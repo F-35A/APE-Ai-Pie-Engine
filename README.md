@@ -7,15 +7,52 @@ in Python, designed from the ground up for direct AI-agent collaboration.
 
 ## Status
 
-Phase 10-14 complete: tilemaps, templates, UI, animation, an in-editor
-game exporter, and a packaged editor executable.
+Phase 10-15 complete: tilemaps, templates, UI, animation, a game
+exporter, prefabs, an in-editor script editor, and scroll-safe Inspector
+fields.
 
-- Phase 10 ✅ `Grid`, `Tilemap`, `TilemapRenderer`, `TilemapCollider2D`
-- Phase 11 ✅ `ProjectTemplate` presets, `ProjectWizard` (File > New Project)
-- Phase 12 ✅ `Canvas`, `RectTransform`, `UIImage`, `UIText`, `Button`, `UISystem`
-- Phase 13 ✅ `Animator`, `AnimationSystem`
-- Phase 14 ✅ **New Script** (Scripts menu) and **Build Game** (File menu) — see below
+- Phase 10-13 ✅ tilemaps, project templates, UI system, animation
+- Phase 14 ✅ New Script, Build Game export pipeline
+- Phase 15 ✅ **Prefabs** (`engine/scene/prefab.py`), **Project tab**
+  (Console/Project tabbed bottom dock: browse scripts, prefabs, assets),
+  **in-app Script Editor**, **scroll-safe Inspector widgets**
 - Packaging ✅ `ape.spec` (editor) + CI builds for Windows and Linux, auto-released
+
+### Prefabs
+
+Right-click any object in the Hierarchy → **Create Prefab...** saves it
+(with its full subtree of children and components) as a `.prefab` JSON
+file — the exact same shape a scene already serializes objects into, just
+addressed as a reusable template instead of a scene member. Double-click
+a prefab in the **Project** tab to stamp out a fresh instance, each with
+its own new object id. Also exposed to the AI Integration Layer as
+`CreatePrefab` (CONFIRM tier) and `InstantiatePrefab` (SAFE tier — additive
+and cleanly undoable, same as `CreateObject`).
+
+**Scope note:** no live link back to the source prefab in v1 — editing a
+saved `.prefab` file does not propagate to objects already instantiated
+from it, and there's no "Apply to Prefab" workflow. That's a meaningfully
+bigger feature (override tracking, nested prefabs); this gives the two
+operations — save a configured object as a template, stamp out copies —
+that cover most of what a prefab is actually used for in a small project.
+
+### Project tab
+
+The bottom dock is now tabbed: **Console** (unchanged) and **Project**,
+a Unity-style browser over the project's `scripts/`, `prefabs/`, and
+`assets/` folders. Double-click a script to open it in the built-in
+**Script Editor** — a plain (no syntax highlighting) text editor good
+enough to write or fix a short Component without leaving the app;
+Ctrl+S / "Save & Reload" writes the file and hot-reloads it immediately,
+same as saving from an external editor would.
+
+### Scroll-safe Inspector
+
+Every numeric field and dropdown in the Inspector (and the Project
+Wizard's resolution fields) now ignores the mouse wheel unless it's
+actually focused — fixes a classic Qt gotcha where scrolling the panel
+with the cursor passing over a "mass" or "position X" field silently
+changed that value instead of scrolling past it. See `editor/widgets.py`.
 
 ### New Script
 

@@ -66,6 +66,7 @@ DEFAULT_TOOL_LEVELS: dict[str, PermissionLevel] = {
     # Additive and cleanly reversible
     "CreateObject": PermissionLevel.SAFE,
     "AddComponent": PermissionLevel.SAFE,
+    "InstantiatePrefab": PermissionLevel.SAFE,
     # Alters existing, possibly hand-tuned state
     "SetProperty": PermissionLevel.CONFIRM,
     "RemoveComponent": PermissionLevel.CONFIRM,
@@ -73,6 +74,7 @@ DEFAULT_TOOL_LEVELS: dict[str, PermissionLevel] = {
     "SetParent": PermissionLevel.CONFIRM,
     "SetActive": PermissionLevel.CONFIRM,
     "CreateScript": PermissionLevel.CONFIRM,
+    "CreatePrefab": PermissionLevel.CONFIRM,
     "LoadScene": PermissionLevel.CONFIRM,
     "Undo": PermissionLevel.CONFIRM,
     "Redo": PermissionLevel.CONFIRM,

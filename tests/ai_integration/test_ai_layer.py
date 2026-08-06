@@ -443,3 +443,114 @@ def test_build_game_dispatches_to_handler(monkeypatch, registry) -> None:
 
     assert result.success is True
     assert len(calls) == 1
+
+
+# --- Prefabs (executor level) -------------------------------------------------
+
+
+def test_create_prefab_writes_a_file(registry, tmp_path) -> None:
+    executor = registry.executor
+    executor.create_object("Enemy")
+    result = executor.create_prefab("Enemy", tmp_path)
+
+    assert result.success is True
+    assert (tmp_path / "Enemy.prefab").is_file()
+
+
+def test_create_prefab_missing_object_fails_cleanly(registry, tmp_path) -> None:
+    result = registry.executor.create_prefab("Ghost", tmp_path)
+    assert result.success is False
+
+
+def test_create_prefab_custom_name(registry, tmp_path) -> None:
+    executor = registry.executor
+    executor.create_object("Enemy")
+    result = executor.create_prefab("Enemy", tmp_path, name="BossVariant")
+
+    assert (tmp_path / "BossVariant.prefab").is_file()
+
+
+def test_create_prefab_records_no_undo_entry(registry, tmp_path) -> None:
+    """Saving a prefab doesn't touch the scene, so there's nothing to undo."""
+    executor = registry.executor
+    executor.create_object("Enemy")
+    before = len(executor.history.audit_trail)
+
+    executor.create_prefab("Enemy", tmp_path)
+
+    assert len(executor.history.audit_trail) == before
+
+
+def test_instantiate_prefab_adds_to_scene(registry, tmp_path) -> None:
+    executor = registry.executor
+    executor.create_object("Enemy")
+    executor.create_prefab("Enemy", tmp_path)
+
+    result = executor.instantiate_prefab(tmp_path / "Enemy.prefab")
+
+    assert result.success is True
+    assert executor.scene.object_count == 2
+
+
+def test_instantiate_prefab_missing_file_fails_cleanly(registry, tmp_path) -> None:
+    result = registry.executor.instantiate_prefab(tmp_path / "ghost.prefab")
+    assert result.success is False
+
+
+def test_instantiate_prefab_is_undoable(registry, tmp_path) -> None:
+    executor = registry.executor
+    executor.create_object("Enemy")
+    executor.create_prefab("Enemy", tmp_path)
+    executor.instantiate_prefab(tmp_path / "Enemy.prefab")
+    assert executor.scene.object_count == 2
+
+    executor.undo()
+    assert executor.scene.object_count == 1
+
+    executor.redo()
+    assert executor.scene.object_count == 2
+
+
+def test_instantiate_prefab_under_parent(registry, tmp_path) -> None:
+    executor = registry.executor
+    executor.create_object("Parent")
+    executor.create_object("Enemy")
+    executor.create_prefab("Enemy", tmp_path)
+
+    executor.instantiate_prefab(tmp_path / "Enemy.prefab", parent="Parent")
+
+    parent = executor.scene.find("Parent")
+    assert len(parent.children) == 1
+
+
+# --- Prefabs (AI tool level) ---------------------------------------------------
+
+
+def test_create_prefab_tool_is_confirm_tier() -> None:
+    from engine.ai_integration.permissions import PermissionLevel
+
+    manager = PermissionManager()
+    assert manager.level_for("CreatePrefab") is PermissionLevel.CONFIRM
+
+
+def test_instantiate_prefab_tool_is_safe_tier() -> None:
+    """Additive and cleanly undoable -- same tier as CreateObject."""
+    from engine.ai_integration.permissions import PermissionLevel
+
+    manager = PermissionManager()
+    assert manager.level_for("InstantiatePrefab") is PermissionLevel.SAFE
+
+
+def test_prefab_tools_round_trip(registry, tmp_path) -> None:
+    registry.call("CreateObject", {"name": "Enemy"})
+    save_result = registry.call("CreatePrefab", {"object": "Enemy"})
+    assert save_result.success is True
+
+    instantiate_result = registry.call("InstantiatePrefab", {"name": "Enemy"})
+    assert instantiate_result.success is True
+    assert registry.executor.scene.object_count == 2
+
+
+def test_instantiate_unknown_prefab_fails_cleanly(registry) -> None:
+    result = registry.call("InstantiatePrefab", {"name": "NoSuchPrefab"})
+    assert result.success is False

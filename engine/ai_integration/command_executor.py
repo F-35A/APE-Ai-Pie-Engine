@@ -25,6 +25,7 @@ a malformed tool call.
 from __future__ import annotations
 
 import logging
+from pathlib import Path
 from dataclasses import dataclass, field
 from typing import Any, Optional
 
@@ -256,6 +257,71 @@ class SceneCommandExecutor:
         self._record(f"Re-parent '{obj.name}'", undo, redo, actor)
         self.events.emit("scene_changed")
         return CommandResult.ok(f"Re-parented '{obj.name}'")
+
+    # --- Prefab commands -------------------------------------------------------
+    #
+    # A prefab is a GameObject template saved to disk (see
+    # engine/scene/prefab.py). These two commands are the save/stamp-out
+    # pair every other prefab-aware surface (the editor's Hierarchy
+    # context menu, the Project panel, and the AI tools) is built on.
+
+    def create_prefab(
+        self,
+        identifier: str,
+        prefabs_directory: Path,
+        name: Optional[str] = None,
+        actor: Actor = Actor.HUMAN,
+    ) -> CommandResult:
+        """Save a GameObject as a reusable prefab template.
+
+        This does not modify the scene -- creating a prefab is a pure
+        export, so there is nothing to undo.
+        """
+        obj = self.find_object(identifier)
+        if obj is None:
+            return CommandResult.fail(f"Object '{identifier}' not found")
+
+        from engine.scene.prefab import save_prefab
+
+        target_name = name or obj.name
+        path = save_prefab(obj, Path(prefabs_directory) / f"{target_name}.prefab")
+        self.events.emit("prefabs_changed")
+        return CommandResult.ok(f"Saved prefab '{target_name}'", path=str(path))
+
+    def instantiate_prefab(
+        self,
+        prefab_path: Path,
+        parent: Optional[str] = None,
+        actor: Actor = Actor.HUMAN,
+    ) -> CommandResult:
+        """Instantiate a new GameObject from a saved prefab file."""
+        if self.scene is None:
+            return CommandResult.fail("No scene is open")
+
+        from engine.scene.prefab import load_prefab
+
+        try:
+            obj = load_prefab(prefab_path, self.registry)
+        except (FileNotFoundError, ValueError) as exc:
+            return CommandResult.fail(str(exc))
+
+        parent_object = self.find_object(parent) if parent else None
+        if parent and parent_object is None:
+            return CommandResult.fail(f"Parent '{parent}' not found")
+
+        self.scene.add_object(obj, parent_object)
+
+        def undo() -> None:
+            self.scene.destroy_object(obj)
+            self.events.emit("scene_changed")
+
+        def redo() -> None:
+            self.scene.add_object(obj, parent_object)
+            self.events.emit("scene_changed")
+
+        self._record(f"Instantiate prefab '{obj.name}'", undo, redo, actor)
+        self.events.emit("scene_changed")
+        return CommandResult.ok(f"Instantiated '{obj.name}'", object_id=obj.object_id)
 
     def set_active(
         self, identifier: str, active: bool, actor: Actor = Actor.HUMAN

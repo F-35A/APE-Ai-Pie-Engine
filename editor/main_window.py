@@ -25,6 +25,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QAction, QActionGroup, QKeySequence
 from PySide6.QtWidgets import (
     QDockWidget,
+    QTabWidget,
     QFileDialog,
     QHBoxLayout,
     QMainWindow,
@@ -42,6 +43,8 @@ from editor.editor_settings import EditorSettings
 from editor.theme import ThemeName, build_stylesheet, get_theme
 from editor.panels.console_panel import ConsoleLogHandler, ConsolePanel
 from editor.panels.hierarchy_panel import HierarchyPanel
+from editor.panels.project_panel import ProjectPanel
+from editor.panels.script_editor_dialog import ScriptEditorDialog
 from editor.panels.inspector_panel import InspectorPanel
 from editor.panels.scene_view import SceneView
 
@@ -113,7 +116,18 @@ class EditorWindow(QMainWindow):
         inspector_dock = self._add_dock(
             "panel.inspector", self.inspector, Qt.RightDockWidgetArea
         )
-        console_dock = self._add_dock("panel.console", self.console, Qt.BottomDockWidgetArea)
+        self.project_panel = ProjectPanel(self.executor)
+        self.project_panel.edit_script_requested.connect(self._edit_script)
+
+        self.bottom_tabs = QTabWidget()
+        self.bottom_tabs.addTab(self.console, tr("panel.console"))
+        self.bottom_tabs.addTab(self.project_panel, tr("panel.project"))
+
+        console_dock = QDockWidget(tr("panel.console"), self)
+        console_dock.setWidget(self.bottom_tabs)
+        console_dock.setAllowedAreas(Qt.AllDockWidgetAreas)
+        self.addDockWidget(Qt.BottomDockWidgetArea, console_dock)
+        self._docks["panel.console"] = console_dock
 
         # Explicit starting sizes; the user can still drag them afterwards.
         self.hierarchy.setMinimumWidth(180)
@@ -316,9 +330,12 @@ class EditorWindow(QMainWindow):
 
         for title, dock in self._docks.items():
             dock.setWindowTitle(tr(title))
+        self.bottom_tabs.setTabText(0, tr("panel.console"))
+        self.bottom_tabs.setTabText(1, tr("panel.project"))
 
         self.hierarchy.retranslate()
         self.console.retranslate()
+        self.project_panel.retranslate()
         self.inspector.refresh()
 
     def _add_action(self, menu, title_key: str, handler, shortcut=None) -> QAction:
@@ -333,6 +350,7 @@ class EditorWindow(QMainWindow):
 
     def _connect_signals(self) -> None:
         self.hierarchy.selection_changed.connect(self.inspector.show_object)
+        self.hierarchy.create_prefab_requested.connect(self._create_prefab)
         self.scene_view.object_picked.connect(self._on_object_picked)
         self.application.events.subscribe("scene_changed", self._on_scene_changed)
         self.application.events.subscribe("command_executed", self.console.log_command)
@@ -363,6 +381,7 @@ class EditorWindow(QMainWindow):
         if scene is not None:
             scene.audio = self.application.audio
         self.executor.set_scene(scene)
+        self.project_panel.set_project_root(self.application.project_root)
         self._refresh_all()
 
     def _new_project(self) -> None:
@@ -497,6 +516,44 @@ class EditorWindow(QMainWindow):
         )
         self.inspector.refresh()
 
+    def _create_prefab(self, object_id: str) -> None:
+        """Prompt for a name and save the selected object as a prefab."""
+        from PySide6.QtWidgets import QInputDialog
+
+        obj = self.executor.find_object(object_id)
+        if obj is None:
+            return
+        name, ok = QInputDialog.getText(
+            self, tr("dialog.create_prefab_title"), tr("dialog.create_prefab_prompt"),
+            text=obj.name,
+        )
+        if not ok or not name.strip():
+            return
+        name = name.strip()
+
+        prefabs_dir = self.application.project_root / "prefabs"
+        if (prefabs_dir / f"{name}.prefab").exists():
+            choice = QMessageBox.question(
+                self, tr("dialog.create_prefab_title"), tr("dialog.create_prefab_exists")
+            )
+            if choice != QMessageBox.Yes:
+                return
+
+        result = self.executor.create_prefab(object_id, prefabs_dir, name)
+        if result.success:
+            self.console.log(tr("log.prefab_created", name=name))
+            self.project_panel.refresh()
+        else:
+            QMessageBox.warning(self, tr("dialog.create_prefab_title"), result.message)
+
+    def _edit_script(self, script_path) -> None:
+        """Open the Script Editor for one file from the Project panel."""
+        dialog = ScriptEditorDialog(
+            script_path, self.application.scripts, self.application.scenes.active_scene, self
+        )
+        dialog.exec()
+        self._refresh_all()
+
     def _build_game(self) -> None:
         """Open the Build Game dialog to export the project as a standalone
         executable -- distinct from the editor's own packaging (`ape.spec`):
@@ -528,6 +585,7 @@ class EditorWindow(QMainWindow):
     def _refresh_all(self) -> None:
         self.hierarchy.refresh()
         self.inspector.refresh()
+        self.project_panel.refresh()
 
     def closeEvent(self, event) -> None:
         """Shut the engine down cleanly when the window closes."""

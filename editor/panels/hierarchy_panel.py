@@ -39,6 +39,11 @@ class HierarchyPanel(QWidget):
     #: nothing is selected.
     selection_changed = Signal(str)
 
+    #: Emitted with a GameObject id when the user asks to save it as a
+    #: prefab. The main window owns the actual save (it needs the project
+    #: root and a name prompt this panel doesn't hold).
+    create_prefab_requested = Signal(str)
+
     def __init__(self, executor: SceneCommandExecutor, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.executor = executor
@@ -149,6 +154,8 @@ class HierarchyPanel(QWidget):
             menu.addAction(tr("hierarchy.create_child"), lambda: self._create(object_id))
             menu.addSeparator()
             menu.addAction(tr("hierarchy.rename"), lambda: self.tree.editItem(item, 0))
+            menu.addAction(tr("hierarchy.create_prefab"),
+                           lambda: self.create_prefab_requested.emit(object_id))
             menu.addAction(tr("hierarchy.delete"),
                            lambda: self.executor.delete_object(object_id))
 

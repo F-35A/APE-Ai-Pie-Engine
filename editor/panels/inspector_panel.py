@@ -20,8 +20,6 @@ from typing import Any, Optional
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QCheckBox,
-    QComboBox,
-    QDoubleSpinBox,
     QFormLayout,
     QFrame,
     QHBoxLayout,
@@ -29,10 +27,11 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QPushButton,
     QScrollArea,
-    QSpinBox,
     QVBoxLayout,
     QWidget,
 )
+
+from editor.widgets import SafeComboBox, SafeDoubleSpinBox, SafeSpinBox
 
 from engine.ai_integration.command_executor import SceneCommandExecutor
 from engine.components.component import Component
@@ -182,7 +181,7 @@ class InspectorPanel(QWidget):
             return widget
 
         if isinstance(value, int):
-            widget = QSpinBox()
+            widget = SafeSpinBox()
             widget.setRange(int(-NUMBER_RANGE), int(NUMBER_RANGE))
             widget.setValue(value)
             widget.valueChanged.connect(
@@ -191,7 +190,7 @@ class InspectorPanel(QWidget):
             return widget
 
         if isinstance(value, float):
-            widget = QDoubleSpinBox()
+            widget = SafeDoubleSpinBox()
             widget.setRange(-NUMBER_RANGE, NUMBER_RANGE)
             widget.setDecimals(3)
             widget.setValue(value)
@@ -216,7 +215,7 @@ class InspectorPanel(QWidget):
 
         spins = []
         for axis_value in (value.x, value.y):
-            spin = QDoubleSpinBox()
+            spin = SafeDoubleSpinBox()
             spin.setRange(-NUMBER_RANGE, NUMBER_RANGE)
             spin.setDecimals(3)
             spin.setValue(axis_value)
@@ -248,7 +247,7 @@ class InspectorPanel(QWidget):
         layout = QHBoxLayout(box)
         layout.setContentsMargins(0, 0, 0, 0)
 
-        chooser = QComboBox()
+        chooser = SafeComboBox()
         chooser.addItem(tr("inspector.add_component"))
         for name in self.executor.registry.all_names():
             if name != "Transform":

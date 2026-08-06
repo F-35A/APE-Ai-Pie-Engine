@@ -21,7 +21,6 @@ from typing import Optional
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QCheckBox,
-    QComboBox,
     QDialog,
     QDialogButtonBox,
     QFileDialog,
@@ -33,10 +32,11 @@ from PySide6.QtWidgets import (
     QListWidget,
     QListWidgetItem,
     QMessageBox,
-    QSpinBox,
     QVBoxLayout,
     QWidget,
 )
+
+from editor.widgets import SafeSpinBox
 
 from engine.localization import tr
 from engine.project.project_config import ProjectConfig, ProjectSettings, ProjectSystems
@@ -133,9 +133,9 @@ class ProjectWizard(QDialog):
             form.addRow(checkbox)
 
         resolution_row = QHBoxLayout()
-        self.width_field = QSpinBox()
+        self.width_field = SafeSpinBox()
         self.width_field.setRange(64, 7680)
-        self.height_field = QSpinBox()
+        self.height_field = SafeSpinBox()
         self.height_field.setRange(64, 4320)
         self.width_field.valueChanged.connect(lambda _v: self._touched_fields.add("resolution"))
         self.height_field.valueChanged.connect(lambda _v: self._touched_fields.add("resolution"))
