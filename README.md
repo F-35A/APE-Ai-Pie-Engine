@@ -7,16 +7,27 @@ in Python, designed from the ground up for direct AI-agent collaboration.
 
 ## Status
 
-Phase 10-15 complete: tilemaps, templates, UI, animation, a game
-exporter, prefabs, an in-editor script editor, and scroll-safe Inspector
-fields.
+Phase 10-16 complete: tilemaps, templates, UI, animation, a game
+exporter, prefabs, an in-editor script editor with autocomplete, and
+scroll-safe Inspector fields.
 
-- Phase 10-13 ✅ tilemaps, project templates, UI system, animation
-- Phase 14 ✅ New Script, Build Game export pipeline
-- Phase 15 ✅ **Prefabs** (`engine/scene/prefab.py`), **Project tab**
-  (Console/Project tabbed bottom dock: browse scripts, prefabs, assets),
-  **in-app Script Editor**, **scroll-safe Inspector widgets**
+- Phase 10-14 ✅ tilemaps, project templates, UI system, animation, Build Game
+- Phase 15 ✅ Prefabs, Project tab, in-app Script Editor, scroll-safe Inspector
+- Phase 16 ✅ **Snippet-based autocomplete** in the Script Editor
 - Packaging ✅ `ape.spec` (editor) + CI builds for Windows and Linux, auto-released
+
+### Autocomplete
+
+The Script Editor (`editor/code_editor.py`) now completes as you type:
+a couple of letters brings up a short popup of matching Python
+keywords/builtins plus a handful of Component method skeletons
+(`update`, `start`, `on_collision_enter`, ...). Picking one inserts the
+**whole shape**, not just the word — typing "p" and choosing "print"
+gives `print("")` with the cursor already between the quotes, ready to
+type. Ctrl+Space opens the list on demand. No syntax highlighting or
+static analysis — a real IDE is its own project, and anyone who wants one
+can keep editing the same file externally; saving from either place lands
+on disk the same way and hot-reloads identically.
 
 ### Prefabs
 

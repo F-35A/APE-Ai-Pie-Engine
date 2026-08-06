@@ -6,13 +6,13 @@ logic was to leave the editor and open an external text editor. Unity and
 Godot both let you go from "create the script" to "write the script"
 without ever leaving the app; this is that same loop for AI Pie Engine.
 
-Deliberately plain -- no syntax highlighting, no autocomplete. A real code
-editor is a project of its own; this is "good enough to fix a typo or
-write a short Component without alt-tabbing," which covers the actual
-beginner need. Anyone who wants a full IDE experience already has one and
-can keep editing the same file there -- saving from here or from an
-external editor both land on disk the same way, and `ScriptManager`'s
-hot-reload picks up either.
+Uses `CodeEditor` (see `editor/code_editor.py`) for lightweight,
+snippet-based autocomplete -- type a couple of letters, pick a match, and
+the whole shape gets inserted (e.g. `print("")` with the cursor already
+between the quotes), not just the bare word. No syntax highlighting or
+static analysis; a real IDE is a project of its own, and anyone who wants
+one already has one -- saving from here or from an external editor both
+land on disk the same way, and `ScriptManager`'s hot-reload picks up either.
 """
 
 from __future__ import annotations
@@ -24,10 +24,10 @@ from PySide6.QtWidgets import (
     QDialog,
     QDialogButtonBox,
     QMessageBox,
-    QPlainTextEdit,
     QVBoxLayout,
 )
 
+from editor.code_editor import CodeEditor
 from engine.localization import tr
 from engine.scripting.script_manager import ScriptManager
 
@@ -64,11 +64,8 @@ class ScriptEditorDialog(QDialog):
     def _build_ui(self) -> None:
         layout = QVBoxLayout(self)
 
-        self.editor = QPlainTextEdit(self._saved_text)
-        monospace = QFont("Monospace")
-        monospace.setStyleHint(QFont.TypeWriter)
-        self.editor.setFont(monospace)
-        self.editor.setTabStopDistance(28)
+        self.editor = CodeEditor()
+        self.editor.setPlainText(self._saved_text)
         layout.addWidget(self.editor)
 
         buttons = QDialogButtonBox(QDialogButtonBox.Close)
