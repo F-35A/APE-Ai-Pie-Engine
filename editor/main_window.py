@@ -164,6 +164,8 @@ class EditorWindow(QMainWindow):
         self._add_action(self.file_menu, "menu.file.open_scene", self._open_scene, "Ctrl+O")
         self._add_action(self.file_menu, "menu.file.save_scene", self._save_scene, "Ctrl+S")
         self.file_menu.addSeparator()
+        self._add_action(self.file_menu, "menu.file.build_game", self._build_game, "Ctrl+B")
+        self.file_menu.addSeparator()
         self._add_action(self.file_menu, "menu.file.quit", self.close, "Ctrl+Q")
 
         self.edit_menu = self.menuBar().addMenu(tr("menu.edit"))
@@ -190,8 +192,10 @@ class EditorWindow(QMainWindow):
 
         scripts_menu = self.menuBar().addMenu(tr("menu.scripts"))
         self.scripts_menu = scripts_menu
+        self._add_action(scripts_menu, "menu.scripts.new_script", self._new_script, "Ctrl+Alt+N")
+        scripts_menu.addSeparator()
         self.reload_action = self._add_action(
-            scripts_menu, tr("menu.scripts.reload"), self._reload_scripts, "F5"
+            scripts_menu, "menu.scripts.reload", self._reload_scripts, "F5"
         )
 
         self._build_view_menu()
@@ -440,6 +444,68 @@ class EditorWindow(QMainWindow):
     def _redo(self) -> None:
         self.console.log(str(self.executor.redo()))
         self._refresh_all()
+
+    def _new_script(self) -> None:
+        """Create a new Component script and hot-load it immediately.
+
+        The human-usable counterpart to the AI Integration Layer's
+        `CreateScript` tool: same destination folder, same immediate load
+        so the new component shows up in the Inspector's "Add Component"
+        list right away, just triggered from a menu instead of a tool call.
+        """
+        from PySide6.QtWidgets import QInputDialog
+
+        name, ok = QInputDialog.getText(self, tr("dialog.new_script_title"), tr("dialog.new_script_prompt"))
+        if not ok or not name.strip():
+            return
+        name = name.strip()
+
+        if not name.isidentifier():
+            QMessageBox.warning(self, tr("dialog.new_script_title"), tr("dialog.new_script_invalid"))
+            return
+
+        scripts_dir = self.application.project_root / "scripts"
+        target = scripts_dir / f"{name}.py"
+        if target.exists():
+            QMessageBox.warning(self, tr("dialog.new_script_title"), tr("dialog.new_script_exists"))
+            return
+
+        template = (
+            "from engine.components.component import Component\n\n\n"
+            f"class {name}(Component):\n"
+            "    \"\"\"TODO: describe what this component does.\"\"\"\n\n"
+            "    serialized_fields = ()\n\n"
+            "    def __init__(self) -> None:\n"
+            "        super().__init__()\n\n"
+            "    def start(self) -> None:\n"
+            "        pass\n\n"
+            "    def update(self, delta_time: float) -> None:\n"
+            "        pass\n"
+        )
+        try:
+            scripts_dir.mkdir(parents=True, exist_ok=True)
+            target.write_text(template, encoding="utf-8")
+        except OSError as exc:
+            self.console.log(tr("log.script_create_failed", error=str(exc)), "error")
+            return
+
+        result = self.application.scripts.loader.load_file(target)
+        if result.errors:
+            self.console.log_script_errors(result.errors)
+        self.console.log(
+            tr("log.script_created", name=name, count=len(result.registered_components))
+        )
+        self.inspector.refresh()
+
+    def _build_game(self) -> None:
+        """Open the Build Game dialog to export the project as a standalone
+        executable -- distinct from the editor's own packaging (`ape.spec`):
+        this exports the *game the user is making*, not the editor itself.
+        """
+        from editor.panels.build_dialog import BuildDialog
+
+        dialog = BuildDialog(self.application.project_root, self)
+        dialog.exec()
 
     def _reload_scripts(self) -> None:
         report = self.application.scripts.reload_all(self.application.scenes.active_scene)

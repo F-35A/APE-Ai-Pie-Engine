@@ -358,6 +358,14 @@ class CommandRegistry:
             self._run_project,
         ))
         self.register(Tool(
+            "BuildGame",
+            "Export the project as a standalone executable a player can run "
+            "without the editor. Only produces an executable for the OS the "
+            "editor is currently running on -- it cannot cross-build.",
+            [],
+            self._build_game,
+        ))
+        self.register(Tool(
             "Undo", "Undo the most recent change.", [],
             lambda: self.executor.undo(),
         ))
@@ -449,6 +457,11 @@ class CommandRegistry:
             return CommandResult.fail("No application available")
         self.application.events.emit("ai_run_requested")
         return CommandResult.ok("Play mode requested")
+
+    def _build_game(self) -> CommandResult:
+        from engine.ai_integration.build_tool_handler import handle_build_game
+
+        return handle_build_game(self.application)
 
     def __repr__(self) -> str:
         return f"<CommandRegistry {len(self._tools)} tools>"

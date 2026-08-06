@@ -18,7 +18,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, Optional
 
 ENGINE_VERSION: str = "0.1.0"
 PROJECT_FILE_NAME: str = "project.ape"
@@ -56,15 +56,28 @@ class ProjectSystems:
 
 @dataclass
 class ProjectSettings:
-    """Display / runtime configuration settings for this project."""
+    """Display / runtime configuration settings for this project.
+
+    Attributes:
+        resolution: Window size in pixels.
+        pixel_perfect: Nearest-neighbour scaling for crisp pixel art.
+        starting_scene: Name (no extension) of the scene a *built* game
+            boots into -- the editor doesn't need this (it opens whatever
+            scene was last open), but `engine/player.py` does, since a
+            standalone build has no Hierarchy panel to pick one from.
+            None means "the first scene found alphabetically", which is a
+            reasonable default for a project with only one scene so far.
+    """
 
     resolution: tuple[int, int] = (1280, 720)
     pixel_perfect: bool = False
+    starting_scene: Optional[str] = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "resolution": list(self.resolution),
             "pixel_perfect": self.pixel_perfect,
+            "starting_scene": self.starting_scene,
         }
 
     @classmethod
@@ -73,6 +86,7 @@ class ProjectSettings:
         return cls(
             resolution=(int(resolution[0]), int(resolution[1])),
             pixel_perfect=bool(data.get("pixel_perfect", False)),
+            starting_scene=data.get("starting_scene"),
         )
 
 

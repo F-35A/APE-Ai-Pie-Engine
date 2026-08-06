@@ -77,5 +77,18 @@
   "template.visual_novel.description": "고정 카메라와 전체 화면 배경. 물리와 타일맵은 기본적으로 꺼져 있습니다.",
   "template.custom.description": "아무 가정도 없는 빈 씬입니다. 전부 직접 구성하세요.",
   "menu.file.new_project": "새 프로젝트...",
-  "log.project_created": "'{name}' 프로젝트 생성됨 ({template})"
+  "log.project_created": "'{name}' 프로젝트 생성됨 ({template})",
+  "menu.scripts.new_script": "새 스크립트...",
+  "menu.file.build_game": "게임 빌드...",
+  "dialog.new_script_title": "새 스크립트",
+  "dialog.new_script_prompt": "스크립트 이름 (컴포넌트 클래스가 생성됩니다):",
+  "dialog.new_script_exists": "같은 이름의 스크립트가 이미 있습니다.",
+  "dialog.new_script_invalid": "올바른 식별자여야 합니다. 예: 'PlayerController'",
+  "build.title": "게임 빌드",
+  "build.output": "출력 폴더",
+  "build.log": "빌드 로그",
+  "build.start": "빌드",
+  "build.output_at": "실행 파일 생성됨: {path}",
+  "log.script_created": "스크립트 '{name}' 생성됨 (컴포넌트 {count}개)",
+  "log.script_create_failed": "스크립트를 만들 수 없습니다: {error}"
 }

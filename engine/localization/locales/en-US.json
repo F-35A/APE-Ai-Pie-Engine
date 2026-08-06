@@ -77,5 +77,18 @@
   "template.visual_novel.description": "Fixed camera and a full-frame background. Physics and tilemap are off by default.",
   "template.custom.description": "An empty scene with no assumptions. Configure everything yourself.",
   "menu.file.new_project": "New Project...",
-  "log.project_created": "Created project '{name}' ({template})"
+  "log.project_created": "Created project '{name}' ({template})",
+  "menu.scripts.new_script": "New Script...",
+  "menu.file.build_game": "Build Game...",
+  "dialog.new_script_title": "New Script",
+  "dialog.new_script_prompt": "Script name (a Component class will be created):",
+  "dialog.new_script_exists": "A script with that name already exists.",
+  "dialog.new_script_invalid": "Name must be a valid identifier, e.g. 'PlayerController'.",
+  "build.title": "Build Game",
+  "build.output": "Output folder",
+  "build.log": "Build log",
+  "build.start": "Build",
+  "build.output_at": "Executable created at: {path}",
+  "log.script_created": "Created script '{name}' with {count} component(s)",
+  "log.script_create_failed": "Could not create script: {error}"
 }

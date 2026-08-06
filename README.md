@@ -7,21 +7,36 @@ in Python, designed from the ground up for direct AI-agent collaboration.
 
 ## Status
 
-Phase 10-13 complete: tilemaps, project templates, UI, animation, and a
-packaged executable.
+Phase 10-14 complete: tilemaps, templates, UI, animation, an in-editor
+game exporter, and a packaged editor executable.
 
-```bash
-pip install -e ".[dev]"
-ape                          # File > New Project... for the wizard
-```
-
-- Phase 1-9 ✅ core loop → rendering → input → scripting → physics → audio → editor → AI layer
-- Phase 10 ✅ `Grid`, `Tilemap`, `TilemapRenderer`, `TilemapCollider2D`, `Tileset`/`TilesetLoader`
+- Phase 10 ✅ `Grid`, `Tilemap`, `TilemapRenderer`, `TilemapCollider2D`
 - Phase 11 ✅ `ProjectTemplate` presets, `ProjectWizard` (File > New Project)
 - Phase 12 ✅ `Canvas`, `RectTransform`, `UIImage`, `UIText`, `Button`, `UISystem`
-- Phase 13 ✅ `Animator`, `AnimationSystem` (sprite-sheet playback)
-- Packaging ✅ `ape.spec` (PyInstaller), verified Linux build; Windows `.exe` via
-  `.github/workflows/build-windows.yml` — see `packaging/README.md`
+- Phase 13 ✅ `Animator`, `AnimationSystem`
+- Phase 14 ✅ **New Script** (Scripts menu) and **Build Game** (File menu) — see below
+- Packaging ✅ `ape.spec` (editor) + CI builds for Windows and Linux, auto-released
+
+### New Script
+
+Scripts > New Script... prompts for a name and writes a ready-to-edit
+`Component` skeleton into the project's `scripts/` folder, then hot-loads
+it immediately -- the same file the AI Integration Layer's `CreateScript`
+tool would produce, just triggered from a menu instead of a tool call. It
+shows up in the Inspector's Add Component list right away.
+
+### Build Game
+
+File > Build Game... is distinct from the editor's own packaging
+(`ape.spec`, which packages the *editor*): this exports **the game the
+user is making** as its own standalone executable a player can run with
+no editor UI, no PySide6, and no visibility into scenes or scripts beyond
+what got bundled. Runs in a background thread with live log output, and
+is also exposed to the AI Integration Layer as the `BuildGame` tool
+(DESTRUCTIVE tier -- a real build takes real time and disk space, so an
+agent needs confirmation before kicking one off unprompted). Same-OS
+limitation as every other packaging step in this engine: it can only
+produce an executable for the OS the editor is currently running on.
 
 ### UI system
 

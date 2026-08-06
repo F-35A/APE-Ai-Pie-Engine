@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 import engine.components  # noqa: F401 -- registers built-ins
-from engine.ai_integration.command_executor import SceneCommandExecutor
+from engine.ai_integration.command_executor import CommandResult, SceneCommandExecutor
 from engine.ai_integration.command_registry import CommandRegistry
 from engine.ai_integration.history import Actor
 from engine.ai_integration.permissions import (
@@ -403,3 +403,43 @@ def test_vector_values_actually_apply(registry) -> None:
 
     assert result.success is True
     assert registry.executor.scene.find("Player").transform.position.x == 3
+
+
+# --- BuildGame ------------------------------------------------------------------
+
+
+def test_build_game_tool_is_destructive_tier() -> None:
+    from engine.ai_integration.permissions import PermissionLevel
+
+    manager = PermissionManager()
+    assert manager.level_for("BuildGame") is PermissionLevel.DESTRUCTIVE
+
+
+def test_build_game_without_application_fails_cleanly() -> None:
+    from engine.ai_integration.build_tool_handler import handle_build_game
+
+    result = handle_build_game(None)
+    assert result.success is False
+
+
+def test_build_game_dispatches_to_handler(monkeypatch, registry) -> None:
+    from engine.ai_integration import command_registry as module
+
+    calls = []
+
+    class FakeApp:
+        project_root = "/fake/project"
+
+    def fake_handler(application):
+        calls.append(application)
+        return CommandResult.ok("Built 'Fake'")
+
+    monkeypatch.setattr(
+        "engine.ai_integration.build_tool_handler.handle_build_game", fake_handler
+    )
+    registry.application = FakeApp()
+
+    result = registry.call("BuildGame")
+
+    assert result.success is True
+    assert len(calls) == 1

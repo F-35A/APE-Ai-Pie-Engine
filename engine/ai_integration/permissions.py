@@ -81,6 +81,7 @@ DEFAULT_TOOL_LEVELS: dict[str, PermissionLevel] = {
     "SaveScene": PermissionLevel.DESTRUCTIVE,
     "ImportAsset": PermissionLevel.DESTRUCTIVE,
     "RunProject": PermissionLevel.DESTRUCTIVE,
+    "BuildGame": PermissionLevel.DESTRUCTIVE,
 }
 
 
