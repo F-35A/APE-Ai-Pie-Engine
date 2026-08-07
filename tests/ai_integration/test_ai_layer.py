@@ -554,3 +554,67 @@ def test_prefab_tools_round_trip(registry, tmp_path) -> None:
 def test_instantiate_unknown_prefab_fails_cleanly(registry) -> None:
     result = registry.call("InstantiatePrefab", {"name": "NoSuchPrefab"})
     assert result.success is False
+
+
+# --- Auto-refresh events (scripts/prefabs/assets) --------------------------------
+
+
+def test_create_script_emits_scripts_reloaded_when_application_present(tmp_path) -> None:
+    """CreateScript must notify an open editor the same way a human's New
+    Script menu action does, so the Project panel doesn't go stale.
+    """
+    from engine.core.application import Application
+    from engine.project.project_config import ProjectConfig
+
+    for folder in ("scenes", "assets", "scripts"):
+        (tmp_path / folder).mkdir()
+    ProjectConfig(project_name="T").save(tmp_path)
+
+    app = Application(tmp_path, headless=True)
+    executor = SceneCommandExecutor(app.scenes.create_scene("T"), registry=component_registry)
+    context = ProjectContextProvider(tmp_path, registry=component_registry)
+    registry = CommandRegistry(
+        executor, context, PermissionManager(PermissionMode.TRUSTED), app
+    )
+
+    received = []
+    app.events.subscribe("scripts_reloaded", lambda report: received.append(report))
+
+    result = registry.call("CreateScript", {
+        "path": "Foo.py",
+        "content": "from engine.components.component import Component\n\nclass Foo(Component):\n    pass\n",
+    })
+
+    assert result.success is True
+    assert len(received) == 1
+    app.shutdown()
+
+
+def test_import_asset_emits_assets_changed_when_application_present(tmp_path) -> None:
+    from engine.core.application import Application
+    from engine.project.project_config import ProjectConfig
+
+    for folder in ("scenes", "assets", "scripts"):
+        (tmp_path / folder).mkdir()
+    ProjectConfig(project_name="T").save(tmp_path)
+
+    app = Application(tmp_path, headless=True)
+    executor = SceneCommandExecutor(app.scenes.create_scene("T"), registry=component_registry)
+    context = ProjectContextProvider(tmp_path, registry=component_registry)
+    registry = CommandRegistry(
+        executor, context,
+        PermissionManager(PermissionMode.TRUSTED, confirm_handler=lambda r: True),
+        app,
+    )
+
+    source = tmp_path / "source.png"
+    source.write_bytes(b"fake")
+
+    received = []
+    app.events.subscribe("assets_changed", lambda path: received.append(path))
+
+    result = registry.call("ImportAsset", {"source": str(source), "destination": "hero.png"})
+
+    assert result.success is True
+    assert received == ["assets/hero.png"]
+    app.shutdown()

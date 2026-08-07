@@ -20,6 +20,18 @@ bugs no amount of unit testing had surfaced.
 - Packaging ✅ `ape.spec` (editor) + `build_player` (per-project game export)
   + CI builds for Windows and Linux, auto-released
 
+### Auto-refreshing Project panel
+
+Creating a script or prefab -- from the editor's own menus, or from an AI
+agent's `CreateScript`/`CreatePrefab`/`ImportAsset` tool call -- now
+refreshes the Project panel automatically. Both paths route through the
+same events (`scripts_reloaded`, `prefabs_changed`, `assets_changed`) the
+editor already subscribes to, rather than each creation site needing to
+remember to call `refresh()` itself -- which is exactly the gap that
+existed before: the human-facing "New Script" menu action never refreshed
+the panel at all, and an AI-created script or asset had no way to notify
+an open editor of anything.
+
 ### Gem Run: dogfooding this engine on a real game
 
 `projects/GemRun/` is a complete, playable 3-level platformer built using

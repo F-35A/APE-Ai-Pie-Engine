@@ -412,18 +412,30 @@ class CommandRegistry:
 
         # Load it immediately so the new component is usable right away,
         # and so a syntax error is reported now rather than silently later.
+        #
+        # Routed through ScriptManager.reload_changed() rather than
+        # self.application.scripts.loader.load_file() directly: the
+        # loader has no event bus, so calling it directly would leave an
+        # open editor's Project panel showing a stale file list until
+        # something else happened to trigger a refresh. reload_changed()
+        # picks up this new file (never-tracked modification time reads
+        # as "changed") and emits "scripts_reloaded" -- the same event
+        # the editor's own New Script menu action now relies on for the
+        # same reason, so an agent's CreateScript call and a human's New
+        # Script both refresh the same way.
         if self.application is not None:
-            result = self.application.scripts.loader.load_file(target)
-            if result.errors:
+            scene = self.executor.scene
+            report = self.application.scripts.reload_changed(scene)
+            if report.load_result.errors:
                 return CommandResult.ok(
                     f"Wrote '{path}' but it failed to load",
                     path=path,
-                    errors=[str(error) for error in result.errors],
+                    errors=[str(error) for error in report.load_result.errors],
                 )
             return CommandResult.ok(
                 f"Created and loaded '{path}'",
                 path=path,
-                components=result.registered_components,
+                components=report.load_result.registered_components,
             )
         return CommandResult.ok(f"Created '{path}'", path=path)
 
@@ -445,6 +457,12 @@ class CommandRegistry:
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source_path, target)
         relative = str(target.relative_to(self.context.project_root)).replace("\\", "/")
+
+        if self.application is not None:
+            # Lets an open editor's Project panel pick up the new asset
+            # the same way it picks up new scripts and prefabs -- see the
+            # matching comment in _create_script.
+            self.application.events.emit("assets_changed", relative)
         return CommandResult.ok(f"Imported to '{relative}'", path=relative)
 
     def _save_scene(self) -> CommandResult:

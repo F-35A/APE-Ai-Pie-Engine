@@ -355,6 +355,27 @@ class EditorWindow(QMainWindow):
         self.application.events.subscribe("scene_changed", self._on_scene_changed)
         self.application.events.subscribe("command_executed", self.console.log_command)
 
+        # Auto-refresh the Project panel (and, for scripts, the Inspector's
+        # Add Component list) whenever a script, prefab, or asset is
+        # created or changed -- whether that happened through this
+        # window's own menus (New Script, Hierarchy > Create Prefab) or
+        # through an AI agent's CreateScript/CreatePrefab/ImportAsset tool
+        # call, which mutates the project on disk the same way but has no
+        # direct reference to this window to refresh it itself. One
+        # subscription per event covers every path that emits it, instead
+        # of every creation site needing to remember to call refresh().
+        self.application.events.subscribe("scripts_reloaded", self._on_scripts_changed)
+        self.application.events.subscribe("scripts_loaded", self._on_scripts_changed)
+        self.application.events.subscribe("prefabs_changed", self._on_project_files_changed)
+        self.application.events.subscribe("assets_changed", self._on_project_files_changed)
+
+    def _on_scripts_changed(self, *args) -> None:
+        self.project_panel.refresh()
+        self.inspector.refresh()  # newly-defined components affect Add Component
+
+    def _on_project_files_changed(self, *args) -> None:
+        self.project_panel.refresh()
+
     # --- Scene lifecycle --------------------------------------------------------
 
     def _load_initial_scene(self) -> None:
@@ -508,13 +529,37 @@ class EditorWindow(QMainWindow):
             self.console.log(tr("log.script_create_failed", error=str(exc)), "error")
             return
 
-        result = self.application.scripts.loader.load_file(target)
+        result = self._load_new_script(target)
         if result.errors:
             self.console.log_script_errors(result.errors)
         self.console.log(
             tr("log.script_created", name=name, count=len(result.registered_components))
         )
-        self.inspector.refresh()
+        # No explicit project_panel.refresh() here: _load_new_script routes
+        # through ScriptManager.reload_changed(), which emits
+        # "scripts_reloaded" -- the Project panel refreshes itself via that
+        # subscription in _connect_signals(), the same path a script
+        # created by an AI agent's CreateScript tool (or dropped into the
+        # scripts folder externally) also goes through. One refresh path
+        # instead of every script-creation site remembering to call it.
+
+    def _load_new_script(self, path):
+        """Load a freshly-written script file, emitting scripts_reloaded.
+
+        Deliberately goes through `ScriptManager.reload_changed()` rather
+        than `self.application.scripts.loader.load_file()` directly: the
+        loader has no event bus and does not know anything about the
+        editor, so calling it directly leaves the Project panel showing a
+        stale file list until something else happens to trigger a
+        refresh. `reload_changed()` naturally picks up the new file (its
+        modification time was never tracked, so it reads as "changed")
+        and emits the same event a hot-reloaded edit does -- one refresh
+        mechanism for "a script changed" covers "a script was created" for
+        free, instead of needing a second one.
+        """
+        return self.application.scripts.reload_changed(
+            self.application.scenes.active_scene
+        ).load_result
 
     def _create_prefab(self, object_id: str) -> None:
         """Prompt for a name and save the selected object as a prefab."""
@@ -542,7 +587,10 @@ class EditorWindow(QMainWindow):
         result = self.executor.create_prefab(object_id, prefabs_dir, name)
         if result.success:
             self.console.log(tr("log.prefab_created", name=name))
-            self.project_panel.refresh()
+            # No explicit project_panel.refresh() here: SceneCommandExecutor
+            # .create_prefab() emits "prefabs_changed", and _connect_signals()
+            # already refreshes the Project panel on that event -- same
+            # reasoning as _new_script's _load_new_script above.
         else:
             QMessageBox.warning(self, tr("dialog.create_prefab_title"), result.message)
 
