@@ -7,14 +7,62 @@ in Python, designed from the ground up for direct AI-agent collaboration.
 
 ## Status
 
-Phase 10-16 complete: tilemaps, templates, UI, animation, a game
-exporter, prefabs, an in-editor script editor with autocomplete, and
-scroll-safe Inspector fields.
+Phase 10-17 complete, plus **a real complete game built with the
+engine** (`projects/GemRun/`) that found and fixed four genuine engine
+bugs no amount of unit testing had surfaced.
 
-- Phase 10-14 ✅ tilemaps, project templates, UI system, animation, Build Game
-- Phase 15 ✅ Prefabs, Project tab, in-app Script Editor, scroll-safe Inspector
-- Phase 16 ✅ **Snippet-based autocomplete** in the Script Editor
-- Packaging ✅ `ape.spec` (editor) + CI builds for Windows and Linux, auto-released
+- Phase 10-16 ✅ tilemaps, templates, UI, animation, Build Game, prefabs,
+  Project tab, in-editor Script Editor with autocomplete, scroll-safe Inspector
+- Phase 17 ✅ **SaveSystem** (`engine/save/`) -- the engine's first player-data
+  persistence, and the **Awake/Start two-phase component lifecycle**
+  (`Component.on_awake`) -- both added because a real game needed them,
+  not speculatively
+- Packaging ✅ `ape.spec` (editor) + `build_player` (per-project game export)
+  + CI builds for Windows and Linux, auto-released
+
+### Gem Run: dogfooding this engine on a real game
+
+`projects/GemRun/` is a complete, playable 3-level platformer built using
+only this engine's public APIs (`SceneCommandExecutor`, the same one the
+editor and the AI Integration Layer use) — lives, gem collection, a
+patrolling enemy, spike hazards, a HUD, win/game-over screens with a
+Restart button, and a persisted best score. Built specifically to answer
+"can you actually make a game with this," not to demonstrate features in
+isolation. It found four real bugs, all fixed and covered by regression
+tests:
+
+1. **`scene.audio`/`scene.app` only wired up inside `Application.run()`.**
+   Anything driving the engine headlessly — this repo's entire test
+   suite, every verification script written all session — never got a
+   working reference, silently forcing manual workarounds everywhere.
+   Moved to `__init__`.
+2. **The `Input` facade had the identical bug**, for the identical
+   reason: `PlayerController` read `Input.get_axis("Horizontal")` and got
+   `0.0` forever outside `run()`. Same fix, same place.
+3. **No cross-script imports.** `ScriptLoader` loads every project script
+   under a synthetic namespaced module, so a plain `from game_manager
+   import find_manager` between two user scripts fails with
+   `ModuleNotFoundError` — found when a player falling into a pit
+   crashed the game. The working pattern (documented in
+   `player_controller.py`): look the class up by name through the
+   registry, then find the live instance through the scene.
+4. **No Unity-style Awake/Start two-phase init.** A GameManager loading
+   persisted state in `start()` had that state overwritten because
+   another object's `update()` ran first in the same frame, interacted
+   with GameManager before its own `start()` had fired, and then
+   GameManager's own delayed `start()` silently clobbered the change.
+   Added `Component.on_awake()`, guaranteed scene-wide before any `start`.
+
+A fifth issue was a bug in the *game script*, not the engine — using
+`save.set(key, None)` to mean "no value" doesn't work with `dict.get`
+semantics, it stores a real `None`. Fixed by adding `SaveSystem.delete()`.
+
+Verified end-to-end, not just unit-by-unit: a full 3-level clear with
+every gem collected, a fresh `Application` instance afterward confirming
+`best_score` persisted to disk, the game-over path on 0 lives, the
+Restart button, and — after fixing all of the above — an actual `Build
+Game` export run and launched as a standalone executable, which correctly
+loaded its 9 bundled scripts and booted into Level1.
 
 ### Autocomplete
 

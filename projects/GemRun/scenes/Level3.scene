@@ -1,0 +1,1331 @@
+{
+    "format_version": 1,
+    "name": "Level3",
+    "objects": [
+        {
+            "id": "751082e9b9354abcbddbadd32a041e7a",
+            "name": "Main Camera",
+            "active": true,
+            "components": [
+                {
+                    "type": "Transform",
+                    "enabled": true,
+                    "properties": {
+                        "position": [
+                            0.0,
+                            1.5
+                        ],
+                        "rotation": 0.0,
+                        "scale": [
+                            1.0,
+                            1.0
+                        ]
+                    }
+                },
+                {
+                    "type": "Camera",
+                    "enabled": true,
+                    "properties": {
+                        "orthographic_size": 4.5,
+                        "background_color": [
+                            26,
+                            28,
+                            38,
+                            255
+                        ],
+                        "depth": 0
+                    }
+                },
+                {
+                    "type": "CameraFollow",
+                    "enabled": true,
+                    "properties": {}
+                }
+            ],
+            "children": []
+        },
+        {
+            "id": "e0f58d411d4e47819ab48ffd54e35a59",
+            "name": "Canvas",
+            "active": true,
+            "components": [
+                {
+                    "type": "Transform",
+                    "enabled": true,
+                    "properties": {
+                        "position": [
+                            0.0,
+                            0.0
+                        ],
+                        "rotation": 0.0,
+                        "scale": [
+                            1.0,
+                            1.0
+                        ]
+                    }
+                },
+                {
+                    "type": "Canvas",
+                    "enabled": true,
+                    "properties": {
+                        "sorting_order": 0
+                    }
+                }
+            ],
+            "children": [
+                {
+                    "id": "c1809007ea04459fba12292f0f8ec73a",
+                    "name": "HudLabel",
+                    "active": true,
+                    "components": [
+                        {
+                            "type": "Transform",
+                            "enabled": true,
+                            "properties": {
+                                "position": [
+                                    0.0,
+                                    0.0
+                                ],
+                                "rotation": 0.0,
+                                "scale": [
+                                    1.0,
+                                    1.0
+                                ]
+                            }
+                        },
+                        {
+                            "type": "RectTransform",
+                            "enabled": true,
+                            "properties": {
+                                "anchor_min": [
+                                    0.0,
+                                    0.0
+                                ],
+                                "anchor_max": [
+                                    0.0,
+                                    0.0
+                                ],
+                                "anchored_position": [
+                                    170.0,
+                                    25.0
+                                ],
+                                "size": [
+                                    320.0,
+                                    30.0
+                                ]
+                            }
+                        },
+                        {
+                            "type": "UIText",
+                            "enabled": true,
+                            "properties": {
+                                "text": "Lives: 3   Gems: 0   Level: 1",
+                                "font_size": 20,
+                                "color": [
+                                    255,
+                                    230,
+                                    150,
+                                    255
+                                ],
+                                "alignment": "left"
+                            }
+                        },
+                        {
+                            "type": "Hud",
+                            "enabled": true,
+                            "properties": {}
+                        }
+                    ],
+                    "children": []
+                }
+            ]
+        },
+        {
+            "id": "7b40d53bcfda4bad82416eab9164e2f9",
+            "name": "GameManager",
+            "active": true,
+            "components": [
+                {
+                    "type": "Transform",
+                    "enabled": true,
+                    "properties": {
+                        "position": [
+                            0.0,
+                            0.0
+                        ],
+                        "rotation": 0.0,
+                        "scale": [
+                            1.0,
+                            1.0
+                        ]
+                    }
+                },
+                {
+                    "type": "GameManager",
+                    "enabled": true,
+                    "properties": {}
+                }
+            ],
+            "children": []
+        },
+        {
+            "id": "5cf6fb01befc499a81d8a81d8941585f",
+            "name": "Ground0",
+            "active": true,
+            "components": [
+                {
+                    "type": "Transform",
+                    "enabled": true,
+                    "properties": {
+                        "position": [
+                            0.0,
+                            -1.0
+                        ],
+                        "rotation": 0.0,
+                        "scale": [
+                            1.0,
+                            1.0
+                        ]
+                    }
+                },
+                {
+                    "type": "SpriteRenderer",
+                    "enabled": true,
+                    "properties": {
+                        "sprite_path": "",
+                        "color": [
+                            70,
+                            75,
+                            95,
+                            255
+                        ],
+                        "size": [
+                            6.0,
+                            1.0
+                        ],
+                        "flip_x": false,
+                        "flip_y": false,
+                        "sorting_layer": 0,
+                        "order_in_layer": 0,
+                        "visible": true
+                    }
+                },
+                {
+                    "type": "BoxCollider2D",
+                    "enabled": true,
+                    "properties": {
+                        "offset": [
+                            0.0,
+                            0.0
+                        ],
+                        "is_trigger": false,
+                        "restitution": 0.0,
+                        "friction": 0.2,
+                        "size": [
+                            6.0,
+                            1.0
+                        ]
+                    }
+                }
+            ],
+            "children": []
+        },
+        {
+            "id": "d9946f07968c444bb79b557eaf8921f9",
+            "name": "Ground1",
+            "active": true,
+            "components": [
+                {
+                    "type": "Transform",
+                    "enabled": true,
+                    "properties": {
+                        "position": [
+                            5.0,
+                            1.0
+                        ],
+                        "rotation": 0.0,
+                        "scale": [
+                            1.0,
+                            1.0
+                        ]
+                    }
+                },
+                {
+                    "type": "SpriteRenderer",
+                    "enabled": true,
+                    "properties": {
+                        "sprite_path": "",
+                        "color": [
+                            70,
+                            75,
+                            95,
+                            255
+                        ],
+                        "size": [
+                            3.0,
+                            1.0
+                        ],
+                        "flip_x": false,
+                        "flip_y": false,
+                        "sorting_layer": 0,
+                        "order_in_layer": 0,
+                        "visible": true
+                    }
+                },
+                {
+                    "type": "BoxCollider2D",
+                    "enabled": true,
+                    "properties": {
+                        "offset": [
+                            0.0,
+                            0.0
+                        ],
+                        "is_trigger": false,
+                        "restitution": 0.0,
+                        "friction": 0.2,
+                        "size": [
+                            3.0,
+                            1.0
+                        ]
+                    }
+                }
+            ],
+            "children": []
+        },
+        {
+            "id": "2c4d8d16c50649cdb00cf049ea028c3e",
+            "name": "Ground2",
+            "active": true,
+            "components": [
+                {
+                    "type": "Transform",
+                    "enabled": true,
+                    "properties": {
+                        "position": [
+                            9.0,
+                            3.0
+                        ],
+                        "rotation": 0.0,
+                        "scale": [
+                            1.0,
+                            1.0
+                        ]
+                    }
+                },
+                {
+                    "type": "SpriteRenderer",
+                    "enabled": true,
+                    "properties": {
+                        "sprite_path": "",
+                        "color": [
+                            70,
+                            75,
+                            95,
+                            255
+                        ],
+                        "size": [
+                            3.0,
+                            1.0
+                        ],
+                        "flip_x": false,
+                        "flip_y": false,
+                        "sorting_layer": 0,
+                        "order_in_layer": 0,
+                        "visible": true
+                    }
+                },
+                {
+                    "type": "BoxCollider2D",
+                    "enabled": true,
+                    "properties": {
+                        "offset": [
+                            0.0,
+                            0.0
+                        ],
+                        "is_trigger": false,
+                        "restitution": 0.0,
+                        "friction": 0.2,
+                        "size": [
+                            3.0,
+                            1.0
+                        ]
+                    }
+                }
+            ],
+            "children": []
+        },
+        {
+            "id": "884cddf0a1ec496ba82292b295187c94",
+            "name": "Ground3",
+            "active": true,
+            "components": [
+                {
+                    "type": "Transform",
+                    "enabled": true,
+                    "properties": {
+                        "position": [
+                            13.0,
+                            1.0
+                        ],
+                        "rotation": 0.0,
+                        "scale": [
+                            1.0,
+                            1.0
+                        ]
+                    }
+                },
+                {
+                    "type": "SpriteRenderer",
+                    "enabled": true,
+                    "properties": {
+                        "sprite_path": "",
+                        "color": [
+                            70,
+                            75,
+                            95,
+                            255
+                        ],
+                        "size": [
+                            3.0,
+                            1.0
+                        ],
+                        "flip_x": false,
+                        "flip_y": false,
+                        "sorting_layer": 0,
+                        "order_in_layer": 0,
+                        "visible": true
+                    }
+                },
+                {
+                    "type": "BoxCollider2D",
+                    "enabled": true,
+                    "properties": {
+                        "offset": [
+                            0.0,
+                            0.0
+                        ],
+                        "is_trigger": false,
+                        "restitution": 0.0,
+                        "friction": 0.2,
+                        "size": [
+                            3.0,
+                            1.0
+                        ]
+                    }
+                }
+            ],
+            "children": []
+        },
+        {
+            "id": "2a1ebad280594dca97664ae582379f1d",
+            "name": "Ground4",
+            "active": true,
+            "components": [
+                {
+                    "type": "Transform",
+                    "enabled": true,
+                    "properties": {
+                        "position": [
+                            17.0,
+                            -1.0
+                        ],
+                        "rotation": 0.0,
+                        "scale": [
+                            1.0,
+                            1.0
+                        ]
+                    }
+                },
+                {
+                    "type": "SpriteRenderer",
+                    "enabled": true,
+                    "properties": {
+                        "sprite_path": "",
+                        "color": [
+                            70,
+                            75,
+                            95,
+                            255
+                        ],
+                        "size": [
+                            8.0,
+                            1.0
+                        ],
+                        "flip_x": false,
+                        "flip_y": false,
+                        "sorting_layer": 0,
+                        "order_in_layer": 0,
+                        "visible": true
+                    }
+                },
+                {
+                    "type": "BoxCollider2D",
+                    "enabled": true,
+                    "properties": {
+                        "offset": [
+                            0.0,
+                            0.0
+                        ],
+                        "is_trigger": false,
+                        "restitution": 0.0,
+                        "friction": 0.2,
+                        "size": [
+                            8.0,
+                            1.0
+                        ]
+                    }
+                }
+            ],
+            "children": []
+        },
+        {
+            "id": "8a51fd26213e4e06a54061fe822d5281",
+            "name": "Gem",
+            "active": true,
+            "components": [
+                {
+                    "type": "Transform",
+                    "enabled": true,
+                    "properties": {
+                        "position": [
+                            0.0,
+                            0.2
+                        ],
+                        "rotation": 0.0,
+                        "scale": [
+                            1.0,
+                            1.0
+                        ]
+                    }
+                },
+                {
+                    "type": "SpriteRenderer",
+                    "enabled": true,
+                    "properties": {
+                        "sprite_path": "",
+                        "color": [
+                            255,
+                            205,
+                            70,
+                            255
+                        ],
+                        "size": [
+                            0.35,
+                            0.35
+                        ],
+                        "flip_x": false,
+                        "flip_y": false,
+                        "sorting_layer": 0,
+                        "order_in_layer": 0,
+                        "visible": true
+                    }
+                },
+                {
+                    "type": "BoxCollider2D",
+                    "enabled": true,
+                    "properties": {
+                        "offset": [
+                            0.0,
+                            0.0
+                        ],
+                        "is_trigger": true,
+                        "restitution": 0.0,
+                        "friction": 0.2,
+                        "size": [
+                            0.35,
+                            0.35
+                        ]
+                    }
+                },
+                {
+                    "type": "Gem",
+                    "enabled": true,
+                    "properties": {}
+                }
+            ],
+            "children": []
+        },
+        {
+            "id": "b9057c66f6df4481b555619fd72cc119",
+            "name": "Gem",
+            "active": true,
+            "components": [
+                {
+                    "type": "Transform",
+                    "enabled": true,
+                    "properties": {
+                        "position": [
+                            5.0,
+                            2.2
+                        ],
+                        "rotation": 0.0,
+                        "scale": [
+                            1.0,
+                            1.0
+                        ]
+                    }
+                },
+                {
+                    "type": "SpriteRenderer",
+                    "enabled": true,
+                    "properties": {
+                        "sprite_path": "",
+                        "color": [
+                            255,
+                            205,
+                            70,
+                            255
+                        ],
+                        "size": [
+                            0.35,
+                            0.35
+                        ],
+                        "flip_x": false,
+                        "flip_y": false,
+                        "sorting_layer": 0,
+                        "order_in_layer": 0,
+                        "visible": true
+                    }
+                },
+                {
+                    "type": "BoxCollider2D",
+                    "enabled": true,
+                    "properties": {
+                        "offset": [
+                            0.0,
+                            0.0
+                        ],
+                        "is_trigger": true,
+                        "restitution": 0.0,
+                        "friction": 0.2,
+                        "size": [
+                            0.35,
+                            0.35
+                        ]
+                    }
+                },
+                {
+                    "type": "Gem",
+                    "enabled": true,
+                    "properties": {}
+                }
+            ],
+            "children": []
+        },
+        {
+            "id": "9928aafa8a5a491f9e88106e0b4e6b4c",
+            "name": "Gem",
+            "active": true,
+            "components": [
+                {
+                    "type": "Transform",
+                    "enabled": true,
+                    "properties": {
+                        "position": [
+                            9.0,
+                            4.2
+                        ],
+                        "rotation": 0.0,
+                        "scale": [
+                            1.0,
+                            1.0
+                        ]
+                    }
+                },
+                {
+                    "type": "SpriteRenderer",
+                    "enabled": true,
+                    "properties": {
+                        "sprite_path": "",
+                        "color": [
+                            255,
+                            205,
+                            70,
+                            255
+                        ],
+                        "size": [
+                            0.35,
+                            0.35
+                        ],
+                        "flip_x": false,
+                        "flip_y": false,
+                        "sorting_layer": 0,
+                        "order_in_layer": 0,
+                        "visible": true
+                    }
+                },
+                {
+                    "type": "BoxCollider2D",
+                    "enabled": true,
+                    "properties": {
+                        "offset": [
+                            0.0,
+                            0.0
+                        ],
+                        "is_trigger": true,
+                        "restitution": 0.0,
+                        "friction": 0.2,
+                        "size": [
+                            0.35,
+                            0.35
+                        ]
+                    }
+                },
+                {
+                    "type": "Gem",
+                    "enabled": true,
+                    "properties": {}
+                }
+            ],
+            "children": []
+        },
+        {
+            "id": "92deb3bea1334cdd859686d83bc5814f",
+            "name": "Gem",
+            "active": true,
+            "components": [
+                {
+                    "type": "Transform",
+                    "enabled": true,
+                    "properties": {
+                        "position": [
+                            13.0,
+                            2.2
+                        ],
+                        "rotation": 0.0,
+                        "scale": [
+                            1.0,
+                            1.0
+                        ]
+                    }
+                },
+                {
+                    "type": "SpriteRenderer",
+                    "enabled": true,
+                    "properties": {
+                        "sprite_path": "",
+                        "color": [
+                            255,
+                            205,
+                            70,
+                            255
+                        ],
+                        "size": [
+                            0.35,
+                            0.35
+                        ],
+                        "flip_x": false,
+                        "flip_y": false,
+                        "sorting_layer": 0,
+                        "order_in_layer": 0,
+                        "visible": true
+                    }
+                },
+                {
+                    "type": "BoxCollider2D",
+                    "enabled": true,
+                    "properties": {
+                        "offset": [
+                            0.0,
+                            0.0
+                        ],
+                        "is_trigger": true,
+                        "restitution": 0.0,
+                        "friction": 0.2,
+                        "size": [
+                            0.35,
+                            0.35
+                        ]
+                    }
+                },
+                {
+                    "type": "Gem",
+                    "enabled": true,
+                    "properties": {}
+                }
+            ],
+            "children": []
+        },
+        {
+            "id": "22768f488d1d4320ba51ca7d43e19246",
+            "name": "Gem",
+            "active": true,
+            "components": [
+                {
+                    "type": "Transform",
+                    "enabled": true,
+                    "properties": {
+                        "position": [
+                            17.0,
+                            0.2
+                        ],
+                        "rotation": 0.0,
+                        "scale": [
+                            1.0,
+                            1.0
+                        ]
+                    }
+                },
+                {
+                    "type": "SpriteRenderer",
+                    "enabled": true,
+                    "properties": {
+                        "sprite_path": "",
+                        "color": [
+                            255,
+                            205,
+                            70,
+                            255
+                        ],
+                        "size": [
+                            0.35,
+                            0.35
+                        ],
+                        "flip_x": false,
+                        "flip_y": false,
+                        "sorting_layer": 0,
+                        "order_in_layer": 0,
+                        "visible": true
+                    }
+                },
+                {
+                    "type": "BoxCollider2D",
+                    "enabled": true,
+                    "properties": {
+                        "offset": [
+                            0.0,
+                            0.0
+                        ],
+                        "is_trigger": true,
+                        "restitution": 0.0,
+                        "friction": 0.2,
+                        "size": [
+                            0.35,
+                            0.35
+                        ]
+                    }
+                },
+                {
+                    "type": "Gem",
+                    "enabled": true,
+                    "properties": {}
+                }
+            ],
+            "children": []
+        },
+        {
+            "id": "d4e1f49a31354a0ba77a712f33b19183",
+            "name": "Gem",
+            "active": true,
+            "components": [
+                {
+                    "type": "Transform",
+                    "enabled": true,
+                    "properties": {
+                        "position": [
+                            20.0,
+                            0.2
+                        ],
+                        "rotation": 0.0,
+                        "scale": [
+                            1.0,
+                            1.0
+                        ]
+                    }
+                },
+                {
+                    "type": "SpriteRenderer",
+                    "enabled": true,
+                    "properties": {
+                        "sprite_path": "",
+                        "color": [
+                            255,
+                            205,
+                            70,
+                            255
+                        ],
+                        "size": [
+                            0.35,
+                            0.35
+                        ],
+                        "flip_x": false,
+                        "flip_y": false,
+                        "sorting_layer": 0,
+                        "order_in_layer": 0,
+                        "visible": true
+                    }
+                },
+                {
+                    "type": "BoxCollider2D",
+                    "enabled": true,
+                    "properties": {
+                        "offset": [
+                            0.0,
+                            0.0
+                        ],
+                        "is_trigger": true,
+                        "restitution": 0.0,
+                        "friction": 0.2,
+                        "size": [
+                            0.35,
+                            0.35
+                        ]
+                    }
+                },
+                {
+                    "type": "Gem",
+                    "enabled": true,
+                    "properties": {}
+                }
+            ],
+            "children": []
+        },
+        {
+            "id": "be93df0b090d4aba8adf4c339316f3c3",
+            "name": "Spike",
+            "active": true,
+            "components": [
+                {
+                    "type": "Transform",
+                    "enabled": true,
+                    "properties": {
+                        "position": [
+                            3.0,
+                            -0.3
+                        ],
+                        "rotation": 0.0,
+                        "scale": [
+                            1.0,
+                            1.0
+                        ]
+                    }
+                },
+                {
+                    "type": "SpriteRenderer",
+                    "enabled": true,
+                    "properties": {
+                        "sprite_path": "",
+                        "color": [
+                            200,
+                            60,
+                            60,
+                            255
+                        ],
+                        "size": [
+                            0.6,
+                            0.4
+                        ],
+                        "flip_x": false,
+                        "flip_y": false,
+                        "sorting_layer": 0,
+                        "order_in_layer": 0,
+                        "visible": true
+                    }
+                },
+                {
+                    "type": "BoxCollider2D",
+                    "enabled": true,
+                    "properties": {
+                        "offset": [
+                            0.0,
+                            0.0
+                        ],
+                        "is_trigger": true,
+                        "restitution": 0.0,
+                        "friction": 0.2,
+                        "size": [
+                            0.6,
+                            0.4
+                        ]
+                    }
+                },
+                {
+                    "type": "Spike",
+                    "enabled": true,
+                    "properties": {}
+                }
+            ],
+            "children": []
+        },
+        {
+            "id": "026190c65d87479da3d0ab4b70c9d0a7",
+            "name": "Spike",
+            "active": true,
+            "components": [
+                {
+                    "type": "Transform",
+                    "enabled": true,
+                    "properties": {
+                        "position": [
+                            15.0,
+                            -0.3
+                        ],
+                        "rotation": 0.0,
+                        "scale": [
+                            1.0,
+                            1.0
+                        ]
+                    }
+                },
+                {
+                    "type": "SpriteRenderer",
+                    "enabled": true,
+                    "properties": {
+                        "sprite_path": "",
+                        "color": [
+                            200,
+                            60,
+                            60,
+                            255
+                        ],
+                        "size": [
+                            0.6,
+                            0.4
+                        ],
+                        "flip_x": false,
+                        "flip_y": false,
+                        "sorting_layer": 0,
+                        "order_in_layer": 0,
+                        "visible": true
+                    }
+                },
+                {
+                    "type": "BoxCollider2D",
+                    "enabled": true,
+                    "properties": {
+                        "offset": [
+                            0.0,
+                            0.0
+                        ],
+                        "is_trigger": true,
+                        "restitution": 0.0,
+                        "friction": 0.2,
+                        "size": [
+                            0.6,
+                            0.4
+                        ]
+                    }
+                },
+                {
+                    "type": "Spike",
+                    "enabled": true,
+                    "properties": {}
+                }
+            ],
+            "children": []
+        },
+        {
+            "id": "8ce182463b6f42dc9027454d93a81623",
+            "name": "Enemy",
+            "active": true,
+            "components": [
+                {
+                    "type": "Transform",
+                    "enabled": true,
+                    "properties": {
+                        "position": [
+                            9.0,
+                            3.8
+                        ],
+                        "rotation": 0.0,
+                        "scale": [
+                            1.0,
+                            1.0
+                        ]
+                    }
+                },
+                {
+                    "type": "SpriteRenderer",
+                    "enabled": true,
+                    "properties": {
+                        "sprite_path": "",
+                        "color": [
+                            220,
+                            90,
+                            90,
+                            255
+                        ],
+                        "size": [
+                            0.7,
+                            0.7
+                        ],
+                        "flip_x": false,
+                        "flip_y": false,
+                        "sorting_layer": 0,
+                        "order_in_layer": 0,
+                        "visible": true
+                    }
+                },
+                {
+                    "type": "Rigidbody2D",
+                    "enabled": true,
+                    "properties": {
+                        "body_type": "dynamic",
+                        "mass": 1.0,
+                        "gravity_scale": 0.0,
+                        "drag": 0.0,
+                        "freeze_x": false,
+                        "freeze_y": false
+                    }
+                },
+                {
+                    "type": "BoxCollider2D",
+                    "enabled": true,
+                    "properties": {
+                        "offset": [
+                            0.0,
+                            0.0
+                        ],
+                        "is_trigger": false,
+                        "restitution": 0.0,
+                        "friction": 0.2,
+                        "size": [
+                            0.7,
+                            0.7
+                        ]
+                    }
+                },
+                {
+                    "type": "Enemy",
+                    "enabled": true,
+                    "properties": {
+                        "patrol_distance": 1.0,
+                        "speed": 1.5
+                    }
+                }
+            ],
+            "children": []
+        },
+        {
+            "id": "e764bde0864e41e3955b2ddcc103c2c6",
+            "name": "Enemy",
+            "active": true,
+            "components": [
+                {
+                    "type": "Transform",
+                    "enabled": true,
+                    "properties": {
+                        "position": [
+                            18.5,
+                            -0.3
+                        ],
+                        "rotation": 0.0,
+                        "scale": [
+                            1.0,
+                            1.0
+                        ]
+                    }
+                },
+                {
+                    "type": "SpriteRenderer",
+                    "enabled": true,
+                    "properties": {
+                        "sprite_path": "",
+                        "color": [
+                            220,
+                            90,
+                            90,
+                            255
+                        ],
+                        "size": [
+                            0.7,
+                            0.7
+                        ],
+                        "flip_x": false,
+                        "flip_y": false,
+                        "sorting_layer": 0,
+                        "order_in_layer": 0,
+                        "visible": true
+                    }
+                },
+                {
+                    "type": "Rigidbody2D",
+                    "enabled": true,
+                    "properties": {
+                        "body_type": "dynamic",
+                        "mass": 1.0,
+                        "gravity_scale": 0.0,
+                        "drag": 0.0,
+                        "freeze_x": false,
+                        "freeze_y": false
+                    }
+                },
+                {
+                    "type": "BoxCollider2D",
+                    "enabled": true,
+                    "properties": {
+                        "offset": [
+                            0.0,
+                            0.0
+                        ],
+                        "is_trigger": false,
+                        "restitution": 0.0,
+                        "friction": 0.2,
+                        "size": [
+                            0.7,
+                            0.7
+                        ]
+                    }
+                },
+                {
+                    "type": "Enemy",
+                    "enabled": true,
+                    "properties": {
+                        "patrol_distance": 1.5,
+                        "speed": 1.5
+                    }
+                }
+            ],
+            "children": []
+        },
+        {
+            "id": "7bb146fb883f4df1a1e4777c92c53a7e",
+            "name": "Goal",
+            "active": true,
+            "components": [
+                {
+                    "type": "Transform",
+                    "enabled": true,
+                    "properties": {
+                        "position": [
+                            21.0,
+                            1.2
+                        ],
+                        "rotation": 0.0,
+                        "scale": [
+                            1.0,
+                            1.0
+                        ]
+                    }
+                },
+                {
+                    "type": "SpriteRenderer",
+                    "enabled": true,
+                    "properties": {
+                        "sprite_path": "",
+                        "color": [
+                            90,
+                            220,
+                            130,
+                            255
+                        ],
+                        "size": [
+                            0.5,
+                            1.5
+                        ],
+                        "flip_x": false,
+                        "flip_y": false,
+                        "sorting_layer": 0,
+                        "order_in_layer": 0,
+                        "visible": true
+                    }
+                },
+                {
+                    "type": "BoxCollider2D",
+                    "enabled": true,
+                    "properties": {
+                        "offset": [
+                            0.0,
+                            0.0
+                        ],
+                        "is_trigger": true,
+                        "restitution": 0.0,
+                        "friction": 0.2,
+                        "size": [
+                            0.5,
+                            1.5
+                        ]
+                    }
+                },
+                {
+                    "type": "GoalFlag",
+                    "enabled": true,
+                    "properties": {}
+                }
+            ],
+            "children": []
+        },
+        {
+            "id": "c3aaf0f09b5143e2b22c4910b512ab55",
+            "name": "Player",
+            "active": true,
+            "components": [
+                {
+                    "type": "Transform",
+                    "enabled": true,
+                    "properties": {
+                        "position": [
+                            -2.0,
+                            1.0
+                        ],
+                        "rotation": 0.0,
+                        "scale": [
+                            1.0,
+                            1.0
+                        ]
+                    }
+                },
+                {
+                    "type": "SpriteRenderer",
+                    "enabled": true,
+                    "properties": {
+                        "sprite_path": "",
+                        "color": [
+                            90,
+                            175,
+                            255,
+                            255
+                        ],
+                        "size": [
+                            0.8,
+                            1.2
+                        ],
+                        "flip_x": false,
+                        "flip_y": false,
+                        "sorting_layer": 0,
+                        "order_in_layer": 0,
+                        "visible": true
+                    }
+                },
+                {
+                    "type": "Rigidbody2D",
+                    "enabled": true,
+                    "properties": {
+                        "body_type": "dynamic",
+                        "mass": 1.0,
+                        "gravity_scale": 1.0,
+                        "drag": 0.0,
+                        "freeze_x": false,
+                        "freeze_y": false
+                    }
+                },
+                {
+                    "type": "BoxCollider2D",
+                    "enabled": true,
+                    "properties": {
+                        "offset": [
+                            0.0,
+                            0.0
+                        ],
+                        "is_trigger": false,
+                        "restitution": 0.0,
+                        "friction": 0.2,
+                        "size": [
+                            0.8,
+                            1.2
+                        ]
+                    }
+                },
+                {
+                    "type": "PlayerController",
+                    "enabled": true,
+                    "properties": {
+                        "move_speed": 4.5,
+                        "jump_impulse": 8.0
+                    }
+                }
+            ],
+            "children": []
+        }
+    ]
+}

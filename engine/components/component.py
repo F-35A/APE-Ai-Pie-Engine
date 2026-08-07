@@ -16,10 +16,41 @@ lifecycle hooks they care about.
 
 Lifecycle order:
     on_add        -- immediately when attached to a GameObject
+    on_awake      -- once, before any Start in the scene runs (see below)
     start         -- once, on the first frame the component is active
     update        -- every frame, variable delta_time
     fixed_update  -- every fixed physics step (default 60Hz)
     on_destroy    -- when the component or its GameObject is destroyed
+
+Awake vs. Start -- why both exist
+------------------------------------
+`Scene.start()` runs `on_awake` on **every** component in the scene before
+running `start` on **any** of them (Unity's same two-phase guarantee, kept
+for the same reason Unity has it). A scene's root objects have no defined
+processing order relative to each other, so a "manager" object that other
+objects' `start`/`update` depend on being ready might not have run its own
+`start` yet when they need it.
+
+Concretely, this was found the hard way building a real game with this
+engine: a GameManager component loaded persisted state (lives, score) in
+`start`. On a level's first frame, a PlayerController object's `update`
+(which lazily triggers its own `start` on first call) ran *before* the
+GameManager object's own `start` had fired, called a method on
+GameManager that correctly decremented `lives` -- and then, moments later
+in that same frame, GameManager's own long-deferred `start` finally ran
+and *overwrote* `lives` back to the fresh-run default, silently
+discarding the damage that had just been applied. Moving the
+state-loading into `on_awake` fixed it: every object's `on_awake` is
+guaranteed to complete, scene-wide, before any object's `start` (and
+therefore before any `update`) runs at all.
+
+Use `on_awake` for "this must be ready before anything else in the scene
+touches it" initialization (loading persisted state, caching a reference
+other scripts will look up). Use `start` for everything else, including
+anything that itself depends on *other* objects' `on_awake` having
+already run (e.g. `get_component` on a sibling that sets itself up in
+`on_awake`) -- that ordering (all Awake, then all Start) is exactly what
+makes `start` safe for inter-object setup that `on_awake` is not.
 
 Property reflection (`serialized_fields`, `get_property`, `set_property`)
 exists on the base class rather than only in the editor, because three
@@ -62,11 +93,19 @@ class Component:
         self.game_object: Optional["GameObject"] = None
         self.enabled: bool = True
         self._started: bool = False
+        self._awoken: bool = False
 
     # --- Lifecycle hooks (override in subclasses) ------------------------
 
     def on_add(self) -> None:
         """Called immediately after this component is attached."""
+
+    def on_awake(self) -> None:
+        """Called once, before any component's `start` runs in this scene.
+
+        See the module docstring for why this exists and when to use it
+        instead of `start`.
+        """
 
     def start(self) -> None:
         """Called once, before this component's first `update`."""

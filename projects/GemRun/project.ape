@@ -1,0 +1,18 @@
+{
+    "engine_version": "0.1.0",
+    "project_name": "Gem Run",
+    "language": "en-US",
+    "template": "Platformer",
+    "systems": {
+        "physics": true,
+        "tilemap": true,
+        "audio": true,
+        "ui": true,
+        "animation": true
+    },
+    "settings": {
+        "resolution": [960, 540],
+        "pixel_perfect": false,
+        "starting_scene": "Level1"
+    }
+}

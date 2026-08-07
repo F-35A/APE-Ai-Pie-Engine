@@ -28,6 +28,7 @@ from engine.core.time import Time
 from engine.input import input as input_facade
 from engine.input.input_manager import InputManager
 from engine.project.project_config import ProjectConfig
+from engine.save import SaveSystem
 from engine.rendering.render_system import RenderSystem
 from engine.tilemap.tileset import TilesetLoader
 from engine.animation import AnimationSystem
@@ -77,10 +78,19 @@ class Application:
         )
         self.audio = AudioSystem(self.audio_backend, self.resources)
         self.tileset_loader = TilesetLoader(self.renderer, self.project_root)
+        self.save = SaveSystem.for_project(self.project_root)
         self.render_system = RenderSystem(self.renderer, self.resources, self.tileset_loader)
 
         self.input = InputManager()
         self._input_backend = None if headless else self._create_input_backend()
+        # Bound here, not in run(), for the same reason the scene_loaded
+        # subscription moved to __init__ below: found via the exact same
+        # symptom, in the exact same session -- a PlayerController script
+        # reading `Input.get_axis("Horizontal")` (the facade) got 0.0
+        # forever while stepping the engine headlessly, because nothing
+        # had bound the facade to this Application's own InputManager
+        # outside of the blocking run() loop.
+        input_facade.bind(self.input)
 
         self.ui_system = UISystem()
         self.ui_system.enabled = self.config.systems.ui
@@ -118,9 +128,35 @@ class Application:
         self.hot_reload_enabled = True
         self._reload_timer = 0.0
 
+        # Subscribed here, not in run(), so scene.audio/scene.app wiring
+        # works for anyone driving the engine headlessly (stepping physics
+        # and rendering by hand, as this whole engine's test suite and
+        # every dogfooding script in this repo does) -- not only when the
+        # blocking run() event loop is actually entered. Discovered the
+        # hard way: without this, a scene created and stepped manually
+        # never got a working `scene.app`/`scene.audio`, silently forcing
+        # every prior manual-loop script in this codebase to set those
+        # attributes by hand as a workaround.
+        self.events.subscribe("scene_loaded", self._on_scene_loaded)
+        if self.scenes.active_scene is not None:
+            self._on_scene_loaded(self.scenes.active_scene)
+
     def _on_scene_loaded(self, scene) -> None:
-        """Give a newly-active scene access to shared systems."""
+        """Give a newly-active scene access to shared systems.
+
+        `scene.app` is what makes cross-scene game state possible without
+        a dedicated "persistent GameObject" feature: every scene is fully
+        destroyed and rebuilt on transition (see `SceneManager`), but the
+        Application itself is not, so a script reaching `self.game_object
+        .scene.app.save` gets the same `SaveSystem` instance -- and
+        therefore the same in-memory data -- no matter which scene loaded
+        it. Read/write current run state (lives, gem count) through it the
+        same way a permanent best score is persisted, just with
+        `autosave=False` for per-pickup updates and an explicit `save()`
+        at meaningful checkpoints.
+        """
         scene.audio = self.audio
+        scene.app = self
 
     def _create_renderer(self) -> Renderer:
         """Construct the default backend renderer from project settings.
@@ -169,18 +205,12 @@ class Application:
             self.config.template,
         )
 
-        input_facade.bind(self.input)
-
         # Scripts load before any scene, so scene files can reference the
         # components those scripts define.
         self.scripts.load_all()
 
         if self.scenes.active_scene is None:
             self.scenes.create_scene("Untitled")
-
-        self.events.subscribe("scene_loaded", self._on_scene_loaded)
-        if self.scenes.active_scene is not None:
-            self._on_scene_loaded(self.scenes.active_scene)
 
         self.events.emit("application_started")
         try:

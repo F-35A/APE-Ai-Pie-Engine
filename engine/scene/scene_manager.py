@@ -52,11 +52,23 @@ class SceneManager:
         return self._active_scene
 
     def set_active_scene(self, scene: Scene) -> Scene:
-        """Make `scene` the active scene, unloading any previous one."""
+        """Make `scene` the active scene, unloading any previous one.
+
+        `scene_loaded` fires *before* `scene.start()`, not after -- cross-
+        cutting references a component's `on_awake`/`start` might need
+        (`scene.audio`, `scene.app`) are wired up by that event's
+        subscribers (see `Application._on_scene_loaded`), and a component
+        reaching for one during its own initialization must find it
+        already there. Found the hard way: `AudioSource.start()` happened
+        to survive the old order only because it reads `scene.audio`
+        through `getattr(..., None)` rather than a direct attribute
+        access: a component written the more natural way (`self
+        .game_object.scene.app.save`) hit an `AttributeError` instead.
+        """
         self.unload_active_scene()
         self._active_scene = scene
-        scene.start()
         self.events.emit("scene_loaded", scene)
+        scene.start()
         return scene
 
     def create_scene(self, name: str = "Untitled", make_active: bool = True) -> Scene:

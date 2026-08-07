@@ -132,7 +132,16 @@ class Scene:
     # --- Lifecycle ---------------------------------------------------------
 
     def start(self) -> None:
-        """Call `start()` on every component in the scene."""
+        """Wake every component in the scene, then start every one of them.
+
+        Two full passes, in this order, across *all* root objects: every
+        `on_awake` runs before any `start` does. See `Component`'s module
+        docstring for the real bug this ordering guarantee exists to
+        prevent -- a "manager" object's own `start` running after another
+        object's `update` had already called a method on it.
+        """
+        for root in list(self.root_objects):
+            root.awake()
         for root in list(self.root_objects):
             root.start()
         self._started = True

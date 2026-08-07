@@ -1,0 +1,331 @@
+{
+    "format_version": 1,
+    "name": "WinScreen",
+    "objects": [
+        {
+            "id": "c6655a1a84a64953965faf5550883e7b",
+            "name": "Main Camera",
+            "active": true,
+            "components": [
+                {
+                    "type": "Transform",
+                    "enabled": true,
+                    "properties": {
+                        "position": [
+                            0.0,
+                            0.0
+                        ],
+                        "rotation": 0.0,
+                        "scale": [
+                            1.0,
+                            1.0
+                        ]
+                    }
+                },
+                {
+                    "type": "Camera",
+                    "enabled": true,
+                    "properties": {
+                        "orthographic_size": 4.5,
+                        "background_color": [
+                            26,
+                            28,
+                            38,
+                            255
+                        ],
+                        "depth": 0
+                    }
+                }
+            ],
+            "children": []
+        },
+        {
+            "id": "a34761e282e04ee199b95ba57ac658ac",
+            "name": "Canvas",
+            "active": true,
+            "components": [
+                {
+                    "type": "Transform",
+                    "enabled": true,
+                    "properties": {
+                        "position": [
+                            0.0,
+                            0.0
+                        ],
+                        "rotation": 0.0,
+                        "scale": [
+                            1.0,
+                            1.0
+                        ]
+                    }
+                },
+                {
+                    "type": "Canvas",
+                    "enabled": true,
+                    "properties": {
+                        "sorting_order": 0
+                    }
+                }
+            ],
+            "children": [
+                {
+                    "id": "23e7cf7fd5a34b3593c33d2ce7094207",
+                    "name": "Title",
+                    "active": true,
+                    "components": [
+                        {
+                            "type": "Transform",
+                            "enabled": true,
+                            "properties": {
+                                "position": [
+                                    0.0,
+                                    0.0
+                                ],
+                                "rotation": 0.0,
+                                "scale": [
+                                    1.0,
+                                    1.0
+                                ]
+                            }
+                        },
+                        {
+                            "type": "RectTransform",
+                            "enabled": true,
+                            "properties": {
+                                "anchor_min": [
+                                    0.5,
+                                    0.5
+                                ],
+                                "anchor_max": [
+                                    0.5,
+                                    0.5
+                                ],
+                                "anchored_position": [
+                                    0.0,
+                                    -60.0
+                                ],
+                                "size": [
+                                    400.0,
+                                    50.0
+                                ]
+                            }
+                        },
+                        {
+                            "type": "UIText",
+                            "enabled": true,
+                            "properties": {
+                                "text": "You collected every gem!",
+                                "font_size": 32,
+                                "color": [
+                                    255,
+                                    220,
+                                    100,
+                                    255
+                                ],
+                                "alignment": "center"
+                            }
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "id": "5aa5bdae76b74fe09183810e50103476",
+                    "name": "Summary",
+                    "active": true,
+                    "components": [
+                        {
+                            "type": "Transform",
+                            "enabled": true,
+                            "properties": {
+                                "position": [
+                                    0.0,
+                                    0.0
+                                ],
+                                "rotation": 0.0,
+                                "scale": [
+                                    1.0,
+                                    1.0
+                                ]
+                            }
+                        },
+                        {
+                            "type": "RectTransform",
+                            "enabled": true,
+                            "properties": {
+                                "anchor_min": [
+                                    0.5,
+                                    0.5
+                                ],
+                                "anchor_max": [
+                                    0.5,
+                                    0.5
+                                ],
+                                "anchored_position": [
+                                    0.0,
+                                    0.0
+                                ],
+                                "size": [
+                                    300.0,
+                                    30.0
+                                ]
+                            }
+                        },
+                        {
+                            "type": "UIText",
+                            "enabled": true,
+                            "properties": {
+                                "text": "Best score: 0",
+                                "font_size": 20,
+                                "color": [
+                                    220,
+                                    220,
+                                    220,
+                                    255
+                                ],
+                                "alignment": "center"
+                            }
+                        },
+                        {
+                            "type": "EndScreenSummary",
+                            "enabled": true,
+                            "properties": {}
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "id": "7798ce44dc4a47f181f118f86cc827e5",
+                    "name": "RestartButton",
+                    "active": true,
+                    "components": [
+                        {
+                            "type": "Transform",
+                            "enabled": true,
+                            "properties": {
+                                "position": [
+                                    0.0,
+                                    0.0
+                                ],
+                                "rotation": 0.0,
+                                "scale": [
+                                    1.0,
+                                    1.0
+                                ]
+                            }
+                        },
+                        {
+                            "type": "RectTransform",
+                            "enabled": true,
+                            "properties": {
+                                "anchor_min": [
+                                    0.5,
+                                    0.5
+                                ],
+                                "anchor_max": [
+                                    0.5,
+                                    0.5
+                                ],
+                                "anchored_position": [
+                                    0.0,
+                                    70.0
+                                ],
+                                "size": [
+                                    180.0,
+                                    50.0
+                                ]
+                            }
+                        },
+                        {
+                            "type": "UIImage",
+                            "enabled": true,
+                            "properties": {
+                                "sprite_path": "",
+                                "color": [
+                                    70,
+                                    120,
+                                    200,
+                                    255
+                                ],
+                                "visible": true
+                            }
+                        },
+                        {
+                            "type": "Button",
+                            "enabled": true,
+                            "properties": {
+                                "interactable": true
+                            }
+                        },
+                        {
+                            "type": "RestartButton",
+                            "enabled": true,
+                            "properties": {}
+                        }
+                    ],
+                    "children": [
+                        {
+                            "id": "7dc5002255704dd581db04959160bf37",
+                            "name": "RestartLabel",
+                            "active": true,
+                            "components": [
+                                {
+                                    "type": "Transform",
+                                    "enabled": true,
+                                    "properties": {
+                                        "position": [
+                                            0.0,
+                                            0.0
+                                        ],
+                                        "rotation": 0.0,
+                                        "scale": [
+                                            1.0,
+                                            1.0
+                                        ]
+                                    }
+                                },
+                                {
+                                    "type": "RectTransform",
+                                    "enabled": true,
+                                    "properties": {
+                                        "anchor_min": [
+                                            0.5,
+                                            0.5
+                                        ],
+                                        "anchor_max": [
+                                            0.5,
+                                            0.5
+                                        ],
+                                        "anchored_position": [
+                                            0.0,
+                                            0.0
+                                        ],
+                                        "size": [
+                                            160.0,
+                                            30.0
+                                        ]
+                                    }
+                                },
+                                {
+                                    "type": "UIText",
+                                    "enabled": true,
+                                    "properties": {
+                                        "text": "Restart",
+                                        "font_size": 20,
+                                        "color": [
+                                            255,
+                                            255,
+                                            255,
+                                            255
+                                        ],
+                                        "alignment": "center"
+                                    }
+                                }
+                            ],
+                            "children": []
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

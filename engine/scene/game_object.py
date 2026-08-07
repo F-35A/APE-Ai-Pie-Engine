@@ -242,6 +242,28 @@ class GameObject:
 
     # --- Lifecycle --------------------------------------------------------
 
+    def awake(self) -> None:
+        """Call `on_awake()` on any active component that hasn't woken yet.
+
+        `Scene.start()` calls this across every root object *before*
+        calling `start()` on any of them -- see `Component`'s module
+        docstring for why that ordering matters. Also called lazily from
+        `update()` for objects that didn't exist during that initial
+        sweep (e.g. a prefab instantiated at runtime), so "my own
+        `on_awake` before my own `start`" holds for every object
+        regardless of when it was created, even though the *scene-wide*
+        all-Awake-then-all-Start guarantee only applies to objects present
+        when the scene first became active.
+        """
+        if not self.active_in_hierarchy:
+            return
+        for component in list(self._components):
+            if component.enabled and not component._awoken:
+                component._awoken = True
+                component.on_awake()
+        for child in list(self.children):
+            child.awake()
+
     def start(self) -> None:
         """Call `start()` on any active component that hasn't started yet."""
         if not self.active_in_hierarchy:
@@ -259,6 +281,9 @@ class GameObject:
             return
         for component in list(self._components):
             if component.enabled:
+                if not component._awoken:
+                    component._awoken = True
+                    component.on_awake()
                 if not component._started:
                     component._started = True
                     component.start()
